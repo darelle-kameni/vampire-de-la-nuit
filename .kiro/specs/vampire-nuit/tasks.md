@@ -1,0 +1,11 @@
+# Tâches
+- [x] 1. Squelette HTML/CSS mobile et thème gothique
+- [x] 2. Données des zones et questions (fr/en)
+- [x] 3. computeScore et pickActions + tests simples
+- [x] 4. Écrans de parcours et progression
+- [x] 5. Vampire SVG animé selon le score
+- [x] 6. Écran final : score et 3 gestes à faire ce soir
+- [x] 7. Bandeau fièvre et page Sources/limites
+- [x] 8. Bascule fr/en
+- [-] 9. Accessibilité, hors ligne, tests sur téléphone
+- [x] 10. Déploiement GitHub Pages et README

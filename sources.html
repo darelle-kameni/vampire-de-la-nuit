@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sources et limites du Vampire de la nuit — prévention du paludisme.">
+  <meta name="theme-color" content="#0d0b1a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230d0b1a'/%3E%3Ccircle cx='8' cy='9' r='3.5' fill='%237b2cbf'/%3E%3Cpath d='M3 6l5-3 5 3' stroke='%23ff7a18' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <title>Sources et limites — Le Vampire de la nuit</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1 class="app-title" data-i18n="sources.title">Sources et limites</h1>
+    <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Change language">
+      <span id="lang-label">EN</span>
+    </button>
+    <a class="btn-back" href="index.html" data-i18n="sources.back">← Retour</a>
+  </header>
+
+  <main class="page-static">
+    <section class="static-section">
+      <h2 data-i18n="sources.what">Que fait cet outil ?</h2>
+      <p data-i18n="sources.whatText">
+        « Le Vampire de la nuit » est un outil de sensibilisation à la prévention
+        du paludisme : un parcours de questions Oui/Non dans une maison hantée,
+        un score pédagogique et trois gestes concrets à faire ce soir.
+      </p>
+    </section>
+
+    <section class="static-section">
+      <h2 data-i18n="sources.list">Sources</h2>
+      <p data-i18n="sources.listIntro">
+        Les messages de prévention s'appuient sur les recommandations officielles :
+      </p>
+      <ul>
+        <li>
+          <a href="https://www.who.int/fr" rel="noopener" target="_blank"
+             data-i18n="sources.whoLink">Organisation mondiale de la Santé (OMS) — paludisme</a> :
+          <span data-i18n="sources.whoNote">moustiquaires imprégnées d'insecticide, protection contre les piqûres nocturnes, élimination des eaux stagnantes, consultation et test de dépistage en cas de fièvre.</span>
+        </li>
+        <li>
+          <a href="https://www.minsante.cm" rel="noopener" target="_blank"
+             data-i18n="sources.minsanteLink">Ministère de la Santé publique du Cameroun (MINSANTE)</a> :
+          <span data-i18n="sources.minsanteNote">messages nationaux de prévention du paludisme et conduite à tenir en cas de fièvre (test de dépistage, centre de santé).</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="static-section">
+      <h2 data-i18n="sources.limits">Limites</h2>
+      <ul>
+        <li data-i18n="sources.limitQuiz">
+          Le questionnaire est simplifié : quelques questions Oui/Non, loin d'un
+          inventaire complet de la maison.
+        </li>
+        <li data-i18n="sources.limitScore">
+          Le score est purement pédagogique : il ne mesure pas un risque médical
+          ni une probabilité d'infection.
+        </li>
+        <li data-i18n="sources.limitData">
+          Aucune donnée personnelle n'est collectée ni transmise : les réponses
+          restent dans le navigateur.
+        </li>
+        <li data-i18n="sources.limitStats">
+          Aucune statistique n'est affichée sans source officielle explicite.
+        </li>
+      </ul>
+    </section>
+
+    <section class="static-section static-warning">
+      <h2 data-i18n="sources.disclaimerTitle">Avertissement</h2>
+      <p data-i18n="sources.disclaimerText">
+        Cet outil ne remplace pas un avis médical et ne fait pas de diagnostic.
+        En cas de fièvre, frissons ou malaise, consultez rapidement un centre
+        de santé et faites un test de dépistage. Enfant, femme enceinte ou état
+        grave : consultez en urgence.
+      </p>
+    </section>
+
+    <a class="btn btn-cta" href="index.html" data-i18n="sources.backHome">Retour à la maison</a>
+  </main>
+
+  <footer class="app-footer">
+    <p class="footer-note" data-i18n="footer.note">
+      Cet outil ne remplace pas un avis médical.
+    </p>
+  </footer>
+
+  <script src="js/i18n.js" defer></script>
+</body>
+</html>

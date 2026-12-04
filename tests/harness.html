@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>harness</title>
+  <!-- Collecte des erreurs console AVANT le chargement des scripts déférés -->
+  <script>
+    window.__errors = [];
+    (function () {
+      var origError = console.error.bind(console);
+      console.error = function () {
+        window.__errors.push(Array.prototype.slice.call(arguments).join(' '));
+        origError.apply(null, arguments);
+      };
+      window.addEventListener('error', function (e) {
+        window.__errors.push(String(e.message));
+      });
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <a id="fever-banner" class="fever-banner" href="#health" hidden>
+    <span data-i18n="fever.banner">🚨 Fièvre ? Rendez-vous au centre de santé</span>
+  </a>
+  <header class="app-header">
+    <h1 class="app-title" data-i18n="app.title">Le Vampire de la nuit</h1>
+  </header>
+  <main id="screen" class="screen" aria-live="polite">
+    <div id="progress" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+    <div id="vampire-stage" class="vampire-stage" aria-hidden="true">
+      <svg id="vampire-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"></svg>
+    </div>
+    <section id="zone" class="zone">
+      <h2 id="zone-title" class="zone-title"></h2>
+      <div id="zone-questions" class="zone-questions"></div>
+    </section>
+    <section id="result" class="result" hidden></section>
+  </main>
+  <pre id="out"></pre>
+
+  <script src="../js/data.js" defer></script>
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/logic.js" defer></script>
+  <script src="../js/main.js" defer></script>
+  <script src="../js/vampire.js" defer></script>
+  <script src="../js/screens.js" defer></script>
+
+  <script>
+    (function () {
+      /* Profils de réponses (par id de question). */
+      var PROFILES = {
+        'all-yes': {
+          'net-used': true, 'net-good': true, 'screens-good': true, 'closed-dusk': true,
+          'door-closed': true, 'covering-clothes': true, 'standing-water': true,
+          'water-covered': true, 'yard-clean': true
+        },
+        'all-no': {
+          'net-used': false, 'net-good': false, 'screens-good': false, 'closed-dusk': false,
+          'door-closed': false, 'covering-clothes': false, 'standing-water': false,
+          'water-covered': false, 'yard-clean': false
+        },
+        'mix-1': {
+          'net-used': true, 'net-good': false, 'screens-good': true, 'closed-dusk': false,
+          'door-closed': false, 'covering-clothes': true, 'standing-water': true,
+          'water-covered': false, 'yard-clean': false
+        },
+        'mix-2': {
+          'net-used': false, 'net-good': true, 'screens-good': false, 'closed-dusk': true,
+          'door-closed': true, 'covering-clothes': false, 'standing-water': false,
+          'water-covered': true, 'yard-clean': true
+        }
+      };
+
+      function profileName() {
+        var h = (location.hash || '').replace('#', '');
+        return PROFILES[h] ? h : 'mix-1';
+      }
+
+      function finish(reason) {
+        var profile = profileName();
+        var result = document.getElementById('result');
+        var scoreEl = result.querySelector('[data-vn-score]');
+        var noteEl = result.querySelector('.result-note');
+        var bandEl = result.querySelector('.result-band');
+        var cards = Array.prototype.slice.call(
+          result.querySelectorAll('.action-card')
+        );
+        var feverBtn = result.querySelector('[data-vn-action="fever"]');
+
+        var out = {
+          profile: profile,
+          finished: reason === 'done',
+          reason: reason,
+          lang: window.VN.lang,
+          score: scoreEl ? scoreEl.textContent.trim() : null,
+          band: bandEl ? (bandEl.className + ' | ' + bandEl.textContent.trim()) : null,
+          note: noteEl ? noteEl.textContent.trim() : null,
+          noteHasNoMedical: noteEl ? /risque médical/.test(noteEl.textContent) : false,
+          actionCount: cards.length,
+          actions: cards.map(function (c) {
+            return {
+              id: c.getAttribute('data-vn-action-id') || '',
+              isDefault: c.className.indexOf('action-default') !== -1,
+              text: c.querySelector('.action-text').textContent.trim()
+            };
+          }),
+          defaultCount: cards.filter(function (c) {
+            return c.className.indexOf('action-default') !== -1;
+          }).length,
+          feverButton: feverBtn ? feverBtn.textContent.trim() : null,
+          consoleErrors: window.__errors
+        };
+
+        /* Test du bouton fièvre : révèle le rappel santé. */
+        if (feverBtn) {
+          feverBtn.click();
+          var health = document.getElementById('health');
+          out.feverRevealWorks = !!health && !health.hidden;
+          out.feverReminderText = health ? health.textContent.trim() : null;
+          out.feverAriaExpanded = feverBtn.getAttribute('aria-expanded');
+          feverBtn.click(); /* refermer */
+        }
+
+        document.getElementById('out').textContent = JSON.stringify(out, null, 2);
+      }
+
+      function next(fn) { setTimeout(fn, 5); }
+
+      function start() {
+        window.VN.lang = 'fr';
+        var profile = PROFILES[profileName()];
+        var answered = {};
+        var guard = 0;
+
+        function step() {
+          if (guard++ > 120) { finish('guard'); return; }
+          var result = document.getElementById('result');
+          if (result && !result.hidden) { finish('done'); return; }
+
+          var enter = document.querySelector('[data-vn-action="enter"]');
+          if (enter) { enter.click(); return next(step); }
+
+          var btns = document.querySelectorAll('#zone-questions [data-vn-answer]');
+          var pending = null;
+          for (var i = 0; i < btns.length; i++) {
+            var b = btns[i];
+            var id = b.getAttribute('data-vn-id');
+            if (!Object.prototype.hasOwnProperty.call(answered, id)) {
+              pending = b;
+              break;
+            }
+          }
+          if (pending) {
+            var pid = pending.getAttribute('data-vn-id');
+            var wantYes = profile[pid] !== false;
+            var wanted = document.querySelector(
+              '[data-vn-id="' + pid + '"][data-vn-answer="' + (wantYes ? 'yes' : 'no') + '"]'
+            );
+            answered[pid] = true;
+            wanted.click();
+            return next(step);
+          }
+
+          var nextBtn = document.querySelector('[data-vn-action="next-zone"]');
+          if (nextBtn) { nextBtn.click(); return next(step); }
+
+          finish('stuck');
+        }
+        next(step);
+      }
+
+      window.addEventListener('DOMContentLoaded', function () {
+        setTimeout(start, 10);
+      });
+    })();
+  </script>
+</body>
+</html>

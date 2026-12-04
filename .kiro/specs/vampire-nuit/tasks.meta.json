@@ -1,0 +1,140 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Squelette HTML/CSS mobile et thème gothique": [
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796320206954
+      },
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796320266064
+      }
+    ],
+    "2. Données des zones et questions (fr/en)": [
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796320275743
+      },
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796320853353
+      }
+    ],
+    "3. computeScore et pickActions + tests simples": [
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796320863994
+      },
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796320955534
+      }
+    ],
+    "4. Écrans de parcours et progression": [
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796320968782
+      },
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796327567502
+      }
+    ],
+    "5. Vampire SVG animé selon le score": [
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796327578979
+      },
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796328130171
+      }
+    ],
+    "6. Écran final : score et 3 gestes à faire ce soir": [
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796328141442
+      },
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796328386838
+      }
+    ],
+    "7. Bandeau fièvre et page Sources/limites": [
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796328400739
+      },
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796329673667
+      }
+    ],
+    "8. Bascule fr/en": [
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796329689902
+      },
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796330653088
+      }
+    ],
+    "9. Accessibilité, hors ligne, tests sur téléphone": [
+      {
+        "executionId": "0868bd18-6cf0-4ea4-b129-bb956644a11a",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796330668813
+      },
+      {
+        "executionId": "c9cde758-b30a-4b03-aef5-a0d5f5f91d75",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796336783256
+      },
+      {
+        "executionId": "b239c4cb-b1ea-4227-a38f-02761b544167",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796396020102
+      },
+      {
+        "executionId": "9c0f06d2-bfa6-4b17-a6d4-4270e1f72086",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796397625199
+      },
+      {
+        "executionId": "9c0f06d2-bfa6-4b17-a6d4-4270e1f72086",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796397638805
+      }
+    ],
+    "10. Déploiement GitHub Pages et README": [
+      {
+        "executionId": "c9cde758-b30a-4b03-aef5-a0d5f5f91d75",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796336797591
+      },
+      {
+        "executionId": "c9cde758-b30a-4b03-aef5-a0d5f5f91d75",
+        "chatSessionId": "sess_94440a45-5ab8-4e19-944b-c566c515ae5b",
+        "timestamp": 1796336867866
+      }
+    ]
+  }
+}

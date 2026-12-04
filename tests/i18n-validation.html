@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>i18n validation</title>
+  <script>
+    window.__consoleErrors = [];
+    (function () {
+      var origError = console.error.bind(console);
+      console.error = function () {
+        window.__consoleErrors.push(Array.prototype.slice.call(arguments).join(' '));
+        origError.apply(null, arguments);
+      };
+      window.addEventListener('error', function (e) {
+        window.__consoleErrors.push(String(e.message));
+      });
+    })();
+  </script>
+  <style>iframe { display: none; } pre { white-space: pre-wrap; }</style>
+</head>
+<body>
+<pre id="out">pending</pre>
+<script>
+(function () {
+  var out = {};
+  var APP_SRC = '../index.html';
+
+  /* État propre : la validation part toujours du fr. */
+  try { localStorage.removeItem('vn-lang'); } catch (e) {}
+
+  function q(doc, sel) { return doc.querySelector(sel); }
+  function txt(doc, sel) {
+    var el = q(doc, sel);
+    return el ? el.textContent.trim() : null;
+  }
+  function click(el) {
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  }
+  function waitFor(cond, cb, tries) {
+    tries = tries || 0;
+    if (tries > 400) { cb(new Error('timeout')); return; }
+    if (cond()) { cb(null); return; }
+    setTimeout(function () { waitFor(cond, cb, tries + 1); }, 10);
+  }
+  function later(fn) { setTimeout(fn, 10); }
+
+  var app = document.createElement('iframe');
+  var vn = function () { return app.contentWindow.VN; };
+  var doc = function () { return app.contentDocument; };
+
+  /* ---- 1. Accueil fr -> bascule en ---- */
+  function startApp() {
+    waitFor(function () { return vn() && vn().screenState === 'home'; }, function (err) {
+      if (err) { out.appLoad = String(err); return finish('app-load-failed'); }
+      var d = doc();
+      out.initial = {
+        htmlLang: d.documentElement.lang,
+        stored: app.contentWindow.localStorage.getItem('vn-lang'),
+        title: txt(d, '.app-title'),
+        intro: txt(d, '.zone-intro').slice(0, 40),
+        banner: txt(d, '#fever-banner span'),
+        langLabel: txt(d, '#lang-label'),
+        footer: txt(d, '.footer-note'),
+        nav: txt(d, '.footer-nav a')
+      };
+      click(q(d, '#lang-toggle'));
+      waitFor(function () {
+        return txt(doc(), '.app-title') === 'The Vampire of the Night';
+      }, function (e) {
+        if (e) { out.homeEn = { error: String(e) }; return finish('home-en-failed'); }
+        var d2 = doc();
+        out.homeEn = {
+          htmlLang: d2.documentElement.lang,
+          stored: app.contentWindow.localStorage.getItem('vn-lang'),
+          title: txt(d2, '.app-title'),
+          intro: txt(d2, '.zone-intro').slice(0, 40),
+          banner: txt(d2, '#fever-banner span'),
+          langLabel: txt(d2, '#lang-label'),
+          footer: txt(d2, '.footer-note'),
+          nav: txt(d2, '.footer-nav a'),
+          enterBtn: txt(d2, '[data-vn-action="enter"]')
+        };
+        later(enterHouse);
+      });
+    });
+  }
+
+  /* ---- 2. Zone en anglais, retour fr, retour en ---- */
+  function enterHouse() {
+    click(q(doc(), '[data-vn-action="enter"]'));
+    waitFor(function () { return vn().screenState === 'zone'; }, function (err) {
+      if (err) { out.zoneEn = { error: String(err) }; return finish('zone-failed'); }
+      var d = doc();
+      out.zoneEn = {
+        title: txt(d, '#zone-title'),
+        ask: txt(d, '.question-ask'),
+        yesBtn: txt(d, '[data-vn-answer="yes"]'),
+        noBtn: txt(d, '[data-vn-answer="no"]'),
+        banner: txt(d, '#fever-banner span')
+      };
+      click(q(d, '#lang-toggle'));
+      waitFor(function () { return txt(doc(), '#zone-title').indexOf('chambre') !== -1; }, function (e2) {
+        if (e2) { out.zoneFr = { error: String(e2) }; return finish('zone-fr-failed'); }
+        var d3 = doc();
+        out.zoneFr = {
+          title: txt(d3, '#zone-title'),
+          ask: txt(d3, '.question-ask'),
+          yesBtn: txt(d3, '[data-vn-answer="yes"]'),
+          answersKept: Object.keys(vn().answers).length
+        };
+        /* retour en anglais pour tout le reste du parcours */
+        click(q(d3, '#lang-toggle'));
+        waitFor(function () { return /bedroom/i.test(txt(doc(), '#zone-title')); }, function (e3) {
+          if (e3) { out.zoneFr.errorBack = String(e3); }
+          later(runFlow);
+        });
+      });
+    });
+  }
+
+  /* ---- 3. Parcours complet en anglais (tout « No ») ---- */
+  function runFlow() {
+    var answered = {};
+    var guard = 0;
+    function step() {
+      if (guard++ > 200) { return finish('stuck-flow'); }
+      var d = doc();
+      if (!q(d, '#result').hidden) { return later(checkResult); }
+      var btns = d.querySelectorAll('#zone-questions [data-vn-answer="no"]');
+      for (var i = 0; i < btns.length; i++) {
+        var id = btns[i].getAttribute('data-vn-id');
+        if (!answered[id]) {
+          answered[id] = true;
+          click(btns[i]);
+          return later(step);
+        }
+      }
+      var nextBtn = d.querySelector('[data-vn-action="next-zone"]');
+      if (nextBtn) { click(nextBtn); return later(step); }
+      var enter = d.querySelector('[data-vn-action="enter"]');
+      if (enter) { click(enter); return later(step); }
+      finish('stuck-flow');
+    }
+    step();
+  }
+
+  /* ---- 4. Résultat en anglais + fièvre + retour fr ---- */
+  function checkResult() {
+    var d = doc();
+    var cards = d.querySelectorAll('.action-card');
+    out.resultEn = {
+      state: vn().screenState,
+      scoreLabel: txt(d, '#result h2'),
+      bandLabel: txt(d, '.band-label'),
+      bandText: txt(d, '.result-band-text').slice(0, 40),
+      note: txt(d, '.result-note'),
+      tonight: txt(d, '#result h3'),
+      actionCount: cards.length,
+      actions: Array.prototype.map.call(cards, function (c) {
+        return c.querySelector('.action-text').textContent.trim();
+      }),
+      feverCta: txt(d, '[data-vn-action="fever"]'),
+      restart: txt(d, '[data-vn-action="restart"]')
+    };
+    click(q(d, '#fever-banner'));
+    waitFor(function () { return !q(doc(), '#fever-details').hidden; }, function (err) {
+      if (err) { out.feverEn = { error: String(err) }; return finish('fever-failed'); }
+      var d2 = doc();
+      out.feverEn = {
+        reminder: txt(d2, '[data-vn-fever-text="reminder"]'),
+        urgent: txt(d2, '[data-vn-fever-text="urgent"]')
+      };
+      /* retour fr au résultat */
+      click(q(d2, '#lang-toggle'));
+      waitFor(function () { return /Score de protection/.test(txt(doc(), '#result h2')); }, function (e2) {
+        if (e2) { out.resultFr = { error: String(e2) }; return finish('result-fr-failed'); }
+        var d3 = doc();
+        out.resultFr = {
+          bandLabel: txt(d3, '.band-label'),
+          note: txt(d3, '.result-note'),
+          firstAction: txt(d3, '.action-text').slice(0, 40)
+        };
+        later(reloadApp);
+      });
+    });
+  }
+
+  /* ---- 5. Rechargement : la langue 'fr' (courante) doit être mémorisée ---- */
+  function reloadApp() {
+    app.onload = function () {
+      waitFor(function () { return vn() && vn().screenState === 'home'; }, function () {
+        var d = doc();
+        out.afterReload = {
+          htmlLang: d.documentElement.lang,
+          stored: app.contentWindow.localStorage.getItem('vn-lang'),
+          title: txt(d, '.app-title')
+        };
+        later(checkSources);
+      });
+    };
+    app.src = APP_SRC;
+  }
+
+  /* ---- 6. sources.html : page entière en anglais via bascule ---- */
+  function checkSources() {
+    var src = document.createElement('iframe');
+    src.src = '../sources.html';
+    src.onload = function () {
+      var d = src.contentDocument;
+      out.sourcesInitial = {
+        htmlLang: d.documentElement.lang,
+        title: txt(d, '.app-title'),
+        what: txt(d, '[data-i18n="sources.what"]'),
+        limitScore: txt(d, '[data-i18n="sources.limitScore"]'),
+        langLabel: txt(d, '#lang-label'),
+        ariaLabel: q(d, '#lang-toggle').getAttribute('aria-label')
+      };
+      click(d.querySelector('#lang-toggle'));
+      setTimeout(function () {
+        var d2 = src.contentDocument;
+        out.sourcesEn = {
+          htmlLang: d2.documentElement.lang,
+          title: txt(d2, '.app-title'),
+          what: txt(d2, '[data-i18n="sources.what"]'),
+          whatText: (txt(d2, '[data-i18n="sources.whatText"]') || '').slice(0, 60),
+          limitScore: txt(d2, '[data-i18n="sources.limitScore"]'),
+          back: txt(d2, '[data-i18n="sources.back"]'),
+          langLabel: txt(d2, '#lang-label')
+        };
+        out.consoleErrors = window.__consoleErrors;
+        document.getElementById('out').textContent =
+          'DONE ' + JSON.stringify(out, null, 2);
+      }, 300);
+    };
+    document.body.appendChild(src);
+  }
+
+  function finish(reason) {
+    out.phase = reason;
+    try {
+      out.stuckDebug = {
+        state: vn().screenState,
+        currentIndex: vn().currentIndex,
+        lang: vn().lang,
+        zoneTitle: txt(doc(), '#zone-title'),
+        questionsHtml: (doc().querySelector('#zone-questions') || { innerHTML: '' }).innerHTML.slice(0, 400)
+      };
+    } catch (e) { out.stuckDebug = String(e); }
+    out.consoleErrors = window.__consoleErrors;
+    document.getElementById('out').textContent = 'FAILED ' + JSON.stringify(out, null, 2);
+  }
+
+  app.src = APP_SRC;
+  app.onload = startApp;
+  document.body.appendChild(app);
+})();
+</script>
+</body>
+</html>

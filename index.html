@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Le Vampire de la nuit — prévention du paludisme, maison hantée interactive.">
+  <meta name="theme-color" content="#0b1026">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230b1026'/%3E%3Ccircle cx='8' cy='9' r='3.5' fill='%237b2cbf'/%3E%3Cpath d='M3 6l5-3 5 3' stroke='%23ff7a18' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <title>Le Vampire de la nuit</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="fog"></div>
+
+  <div class="app-dashboard">
+
+    <!-- ===================== SIDEBAR ===================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" focusable="false" aria-label="Logo">
+            <defs>
+              <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#8a2be2"/>
+                <stop offset="100%" stop-color="#00ff88"/>
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="16" r="8" fill="url(#logoGrad)"/>
+            <path d="M12 30 Q24 20 36 30" fill="none" stroke="url(#logoGrad)" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="24" cy="34" r="4" fill="#00ff88"/>
+            <path d="M20 40 L28 40 M24 36 L24 42" stroke="#8a2be2" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <span class="brand-text" data-i18n="app.title">Le Vampire de la nuit</span>
+        </div>
+        <button class="sidebar-close" id="sidebar-close" aria-label="Fermer le menu">✕</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item nav-item-active" data-vn-nav="home" data-i18n="nav.home">Accueil</button>
+        <button class="nav-item" data-vn-nav="parcours" data-i18n="nav.parcours">Parcours</button>
+        <button class="nav-item" data-vn-nav="result" data-i18n="nav.result">Résultat</button>
+        <button class="nav-item" data-vn-nav="suivi" data-i18n="nav.suivi">Mon suivi</button>
+        <button class="nav-item" data-vn-nav="sources" data-i18n="nav.sources">Sources et limites</button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-score">
+        <span class="sidebar-score-label" data-i18n="home.scoreLabel">Score de protection</span>
+        <span class="sidebar-score-value" id="sidebar-score-value">0 / 100</span>
+        <div class="sidebar-progress">
+          <div class="sidebar-progress-bar" id="sidebar-progress-bar"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-lang">
+        <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Change language">
+          <span id="lang-label">EN</span>
+        </button>
+      </div>
+
+      <div class="sidebar-theme">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Changer le thème">
+          <span>🌙 Sombre</span>
+          <span id="theme-icon">☀️</span>
+        </button>
+      </div>
+
+      <div class="sidebar-history">
+        <div class="history-title" data-i18n="history.title">Historique</div>
+        <div class="history-list" id="history-list">
+          <div class="history-item" data-i18n="history.empty">Aucun parcours encore</div>
+        </div>
+      </div>
+
+
+      <div class="sidebar-footer">
+        <p class="sidebar-note" data-i18n="footer.note">Cet outil ne remplace pas un avis médical.</p>
+      </div>
+    </aside>
+
+    <!-- ===================== CONTENU PRINCIPAL ===================== -->
+    <div class="dashboard-body">
+
+      <!-- Bouton menu mobile -->
+      <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Ouvrir le menu">☰</button>
+
+      <!-- Bandeau fièvre (toujours visible, tous écrans) -->
+      <button id="fever-banner" class="fever-banner" type="button" aria-expanded="false" aria-controls="fever-details">
+        <span data-i18n="fever.banner">🚨 Fièvre ? Consultez un centre de santé</span>
+      </button>
+
+      <!-- Rappel santé complet, révélé par le bandeau (bilingue via VN.lang). -->
+      <section id="fever-details" class="fever-details" role="region" aria-label="Rappel santé" hidden>
+        <p data-vn-fever-text="reminder"></p>
+        <p data-vn-fever-text="urgent" class="fever-urgent"></p>
+      </section>
+
+      <header class="app-header">
+        <h1 class="app-title" data-i18n="app.title">Le Vampire de la nuit</h1>
+      </header>
+
+      <!-- Badge de niveau (gamification) -->
+      <div class="level-badge-wrapper">
+        <div class="level-badge novice" id="level-badge">
+          <span id="level-text" data-i18n="level.novice">Novice</span>
+        </div>
+      </div>
+
+      <!-- Suivi santé : journal personnel local, visible sur l'accueil -->
+      <section class="tracker-summary" aria-labelledby="tracker-summary-title">
+        <div class="tracker-summary-head">
+          <span class="tracker-summary-title" id="tracker-summary-title">🌡️ <span data-i18n="tracker.title">Mon suivi santé</span></span>
+          <button id="open-tracker-summary" class="tracker-viewall" type="button" data-i18n="tracker.viewAll">Voir tout</button>
+        </div>
+
+        <p class="tracker-disclaimer" data-i18n="tracker.personal">Journal personnel — ne remplace pas un avis médical. Les données restent sur cet appareil.</p>
+
+        <div class="tracker-form">
+          <label class="tracker-label" for="tracker-symptoms-text" data-i18n="tracker.symptoms">Décrivez vos symptômes</label>
+          <textarea id="tracker-symptoms-text" class="tracker-input" rows="2" data-i18n-placeholder="tracker.symptomsPlaceholder" placeholder="Ex : fièvre, frissons, maux de tête…"></textarea>
+
+          <div class="tracker-check">
+            <input type="checkbox" id="tracker-urgent">
+            <label for="tracker-urgent" data-i18n="tracker.urgent">Cas urgent</label>
+          </div>
+
+          <div class="tracker-form-actions">
+            <button id="tracker-save-summary" class="btn btn-yes" type="button" data-i18n="tracker.save">Enregistrer</button>
+            <button id="tracker-consult" class="btn btn-cta" type="button" data-i18n="tracker.consult">Rappel santé</button>
+          </div>
+
+          <div id="tracker-urgent-alert" class="tracker-alert" role="alert" hidden></div>
+          <div id="tracker-reminder" class="tracker-reminder" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <div id="tracker-summary-list" class="tracker-summary-list"></div>
+      </section>
+
+      <!-- Boutons partage / suivi -->
+      <div class="share-wrapper">
+        <button id="share-btn" class="btn btn-cta" type="button" data-i18n="share.cta">📤 Partager</button>
+        <button id="health-tracker-btn" class="btn btn-yes" type="button">🌡️ <span data-i18n="tracker.title">Mon suivi santé</span></button>
+      </div>
+
+      <main id="screen" class="screen">
+        <!-- Barre de progression -->
+        <div id="progress" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progression du parcours">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+
+        <!-- SVG du vampire -->
+        <div id="vampire-stage" class="vampire-stage" aria-hidden="true">
+          <div class="vampire-bat left"></div>
+          <div class="vampire-bat right"></div>
+          <svg id="vampire-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" focusable="false"></svg>
+        </div>
+
+        <!-- Zone courante -->
+        <section id="zone" class="zone">
+          <h2 id="zone-title" class="zone-title" aria-live="polite"></h2>
+          <div id="zone-questions" class="zone-questions"></div>
+        </section>
+
+        <!-- Résultat final -->
+        <section id="result" class="result" hidden></section>
+      </main>
+
+      <footer class="app-footer">
+        <nav class="footer-nav">
+          <a href="sources.html" data-i18n="nav.sources">Sources et limites</a>
+        </nav>
+        <p class="footer-note" data-i18n="footer.note">Cet outil ne remplace pas un avis médical.</p>
+      </footer>
+
+    </div>
+  </div>
+
+  <script src="js/data.js" defer></script>
+  <script src="js/i18n.js" defer></script>
+  <script src="js/logic.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/fever.js" defer></script>
+  <script src="js/vampire.js" defer></script>
+  <script src="js/screens.js" defer></script>
+  <script src="js/features.js" defer></script>
+
+  <!-- Dashboard : met à jour le score en temps réel dans la sidebar + barre principale -->
+  <script defer>
+    (function () {
+      var bar = document.getElementById('progress-bar');
+      var dispMain = document.querySelector('.score-value');
+      var dispSidebar = document.getElementById('sidebar-score-value');
+      var sidebarBar = document.getElementById('sidebar-progress-bar');
+
+      function update() {
+        var v = bar ? bar.getAttribute('aria-valuenow') : null;
+        if (v !== null) {
+          if (dispMain) dispMain.textContent = v + ' / 100';
+          if (dispSidebar) dispSidebar.textContent = v + ' / 100';
+          if (sidebarBar) sidebarBar.style.width = v + '%';
+        }
+      }
+
+      var obs = new MutationObserver(update);
+      if (bar) obs.observe(bar, { attributes: true, attributeFilter: ['aria-valuenow'] });
+      update();
+    })();
+  </script>
+
+  <!-- Sidebar : interactions (ouverture mobile, navigation) -->
+  <script defer>
+    (function () {
+      var sidebar = document.getElementById('sidebar');
+      var toggle = document.getElementById('mobile-menu-toggle');
+      var closeBtn = document.getElementById('sidebar-close');
+      var body = document.querySelector('.dashboard-body');
+
+      function openSidebar()  { if (sidebar) sidebar.classList.add('open'); }
+      function closeSidebar() { if (sidebar) sidebar.classList.remove('open'); }
+
+      if (toggle) toggle.addEventListener('click', openSidebar);
+      if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+
+      // Fermer la sidebar en cliquant à l'extérieur (mobile)
+      if (body) {
+        body.addEventListener('click', function (e) {
+          if (window.innerWidth <= 768 && sidebar && sidebar.classList.contains('open')) {
+            if (!sidebar.contains(e.target) && e.target !== toggle) {
+              closeSidebar();
+            }
+          }
+        });
+      }
+
+      // Navigation par la sidebar
+      var navItems = document.querySelectorAll('.nav-item');
+      navItems.forEach(function (item) {
+        item.addEventListener('click', function () {
+          var target = item.getAttribute('data-vn-nav');
+          closeSidebar();
+
+          // Mise à jour visuelle de l'item actif
+          navItems.forEach(function (n) { n.classList.remove('nav-item-active'); });
+          item.classList.add('nav-item-active');
+
+          var screenEl = document.getElementById('screen');
+          var trackerEl = document.querySelector('.tracker-summary');
+          var showScreen = function () {
+            if (screenEl) { screenEl.style.display = ''; }
+            if (trackerEl) { trackerEl.style.display = 'none'; }
+          };
+          if (target === 'home' && typeof VN.renderHome === 'function') {
+            showScreen();
+            VN.renderHome();
+          } else if (target === 'parcours' && typeof VN.renderZone === 'function') {
+            showScreen();
+            VN.renderZone();
+          } else if (target === 'result' && typeof VN.renderResult === 'function') {
+            showScreen();
+            VN.renderResult();
+          } else if (target === 'suivi') {
+            if (screenEl) { screenEl.style.display = 'none'; }
+            if (trackerEl) { trackerEl.style.display = 'block'; }
+          } else if (target === 'sources') {
+            window.location.href = 'sources.html';
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
