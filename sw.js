@@ -9,7 +9,7 @@
        (l'app reste utilisable hors ligne sans ces pages).
    Le cache est revalidé à chaque activation d'une nouvelle version (bump CACHE). */
 
-var CACHE = 'vampire-nuit-v2';
+var CACHE = 'vampire-nuit-v3';
 
 /* Ressources locales réellement servies (arborescence du dépôt). */
 var ASSETS = [
